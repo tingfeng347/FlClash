@@ -86,6 +86,19 @@ be checked against the new SDK with a plain `diff` of that file between the two 
   window, switch to another app, then Cmd-Tab back without restoring it; the log must stay at
   `AppLifecycleState.hidden`.
 
+## Linux Wayland resize deadlock
+
+- **Bug:** Flutter 3.50.0 and 3.50.1 can deadlock the GTK platform thread and
+  raster thread after a second window resize on Wayland
+  ([flutter/flutter#196663](https://github.com/flutter/flutter/issues/196663)).
+  The raster thread waits in the Wayland EGL buffer path while GTK waits for the
+  renderer mutex.
+- **Fix upstream:** Flutter 3.50.2 includes the Linux rendering synchronization
+  fix ([flutter/flutter#196945](https://github.com/flutter/flutter/pull/196945)).
+- **Workaround:** Release CI pins Flutter 3.50.2 in `.github/workflows/build.yaml`.
+- **Remove when:** Keep the pin at or above 3.50.2 while the app supports Flutter
+  3.50.x. Recheck repeated native Wayland resizes before changing the pin.
+
 ## Linux minimize on Wayland reads as inactive
 
 - **Bug:** the Linux engine reports `hidden` for `GDK_WINDOW_STATE_ICONIFIED`, but xdg-shell has no minimized state,
